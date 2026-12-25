@@ -144,9 +144,17 @@ jobs:
           if [ -f "$APK_PATH" ]; then
             BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
             KS_PASS="${{ secrets.KEYSTORE_PASSWORD }}"
-            [ -z "$KS_PASS" ] && KS_PASS="LauriAndroid2026!"
+            [ -z "$KS_PASS" ] && KS_PASS="$(openssl rand -hex 16)"
             K_ALIAS="${{ secrets.KEY_ALIAS }}"
             [ -z "$K_ALIAS" ] && K_ALIAS="releasekey"
+            if [ -n "${{ secrets.ANDROID_KEYSTORE_B64 }}" ]; then
+              echo "${{ secrets.ANDROID_KEYSTORE_B64 }}" | base64 -d > android/app/release.keystore
+            elif [ ! -f android/app/release.keystore ]; then
+              keytool -genkeypair -v -keystore android/app/release.keystore -alias "$K_ALIAS" \
+                -keyalg RSA -keysize 2048 -validity 10000 \
+                -storepass "$KS_PASS" -keypass "$KS_PASS" \
+                -dname "CN=Lauju1909, OU=Android, O=Lauju, L=DE, ST=DE, C=DE"
+            fi
             "$BUILD_TOOLS/apksigner" sign \
               --ks android/app/release.keystore \
               --ks-key-alias "$K_ALIAS" \
@@ -157,6 +165,7 @@ jobs:
               --v3-signing-enabled true \
               "$APK_PATH"
             "$BUILD_TOOLS/apksigner" verify --print-certs -v "$APK_PATH"
+            rm -f android/app/release.keystore
             cp "$APK_PATH" "android/app/build/outputs/apk/release/Audio_Mini_Games_${TAG}.apk"
           else
             echo "ERROR: Release APK not found!"

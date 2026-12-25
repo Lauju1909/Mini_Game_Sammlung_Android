@@ -20,9 +20,9 @@ android {
         release {
             if (file('release.keystore').exists()) {
                 storeFile file('release.keystore')
-                storePassword System.getenv('KEYSTORE_PASSWORD') ?: 'LauriAndroid2026!'
+                storePassword System.getenv('KEYSTORE_PASSWORD') ?: ''
                 keyAlias System.getenv('KEY_ALIAS') ?: 'releasekey'
-                keyPassword System.getenv('KEY_PASSWORD') ?: 'LauriAndroid2026!'
+                keyPassword System.getenv('KEY_PASSWORD') ?: ''
                 v1SigningEnabled true
                 v2SigningEnabled true
             }
